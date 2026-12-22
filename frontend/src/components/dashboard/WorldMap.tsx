@@ -360,12 +360,11 @@ export default function WorldMap({ threats, isDemo }: WorldMapProps) {
           }
         `}</style>
         
-        {/* Original CARTO Dark Matter basemap. The public browser key is restricted by HTTP referrer in CARTO. */}
+        {/* OpenStreetMap provides public map tiles without a provider API key. */}
         <TileLayer
-          url={`https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}.png?key=${import.meta.env.VITE_CARTO_API_KEY ?? ""}`}
-          subdomains="abcd"
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           maxZoom={20}
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         />
 
         
