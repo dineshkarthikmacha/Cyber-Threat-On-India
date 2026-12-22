@@ -328,7 +328,7 @@ export default function WorldMap({ threats, isDemo }: WorldMapProps) {
         center={[22, 40]}
         zoom={2}
         zoomControl={true}
-        attributionControl={false}
+        attributionControl={true}
         scrollWheelZoom={true}
         dragging={true}
         doubleClickZoom={true}
@@ -360,8 +360,13 @@ export default function WorldMap({ threats, isDemo }: WorldMapProps) {
           }
         `}</style>
         
-        {/* Dark base map */}
-        <TileLayer url="https://a.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}.png" />
+        {/* Original CARTO Dark Matter basemap. The public browser key is restricted by HTTP referrer in CARTO. */}
+        <TileLayer
+          url={`https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}.png?key=${import.meta.env.VITE_CARTO_API_KEY ?? ""}`}
+          subdomains="abcd"
+          maxZoom={20}
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+        />
 
         
         {/* Glowing laser curves - render thick visible outer line first, then sharp solid inner line */}
