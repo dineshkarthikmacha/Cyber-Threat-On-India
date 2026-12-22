@@ -3,19 +3,19 @@ import { motion, AnimatePresence } from "framer-motion";
 import { 
   FaSearch, FaShieldAlt, FaServer, 
   FaLock, FaGlobe, FaExclamationTriangle,
-  FaCheckCircle, FaTimesCircle, FaCrosshairs
+  FaCheckCircle, FaTimesCircle
 } from "react-icons/fa";
-import { useNavigate } from "react-router-dom";
+import ScanFindings from "../components/scanner/ScanFindings";
+import SiteAttacks from "../components/scanner/SiteAttacks";
 import { analyzeDomain } from "../services/scannerService";
 import type { DomainScanResult } from "../types/scanner";
 
 export default function WebsiteAnalyzer() {
   const [domain, setDomain] = useState("");
+  const [authorized, setAuthorized] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<DomainScanResult | null>(null);
-  
-  const navigate = useNavigate();
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,7 +24,7 @@ export default function WebsiteAnalyzer() {
     setIsLoading(true);
     setError(null);
     try {
-      const data = await analyzeDomain(domain);
+      const data = await analyzeDomain(domain, authorized);
       setResult(data);
     } catch (err: any) {
       console.error(err);
@@ -62,7 +62,7 @@ export default function WebsiteAnalyzer() {
   };
 
   return (
-    <div className="page-container">
+    <div className="page">
       <div style={{ marginBottom: 30 }}>
         <h1 style={{ fontSize: 28, fontWeight: 700, margin: "0 0 8px 0", color: "#fff", display: "flex", alignItems: "center", gap: 12 }}>
           <FaSearch color="#0ea5e9" />
@@ -96,6 +96,10 @@ export default function WebsiteAnalyzer() {
             {isLoading ? "SCANNING..." : "ANALYZE"}
           </button>
         </form>
+        <label className="muted" style={{ display: "flex", gap: 8, marginTop: 12, fontSize: 13 }}>
+          <input type="checkbox" checked={authorized} onChange={(e) => setAuthorized(e.target.checked)} />
+          I own this website or have written permission to test it. Also check for open ports.
+        </label>
         {error && (
           <div style={{ marginTop: 16, padding: 12, background: "rgba(255, 68, 68, 0.1)", border: "1px solid rgba(255, 68, 68, 0.3)", borderRadius: 6, color: "#ff4444" }}>
             {error}
@@ -116,23 +120,14 @@ export default function WebsiteAnalyzer() {
               
               {/* Scorecard */}
               <div className="panel" style={{ padding: 32, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", borderTop: `4px solid ${getRiskColor(result.risk_level)}` }}>
-                <h3 style={{ margin: "0 0 16px 0", color: "#8a9bb3", fontSize: 14, letterSpacing: 1 }}>OVERALL RISK SCORE</h3>
+                <h3 style={{ margin: "0 0 16px 0", color: "#8a9bb3", fontSize: 14, letterSpacing: 1 }}>SECURITY SCORE (OUT OF 100)</h3>
                 <div style={{ fontSize: 72, fontWeight: 900, lineHeight: 1, color: getRiskColor(result.risk_level), textShadow: `0 0 20px ${getRiskColor(result.risk_level)}44` }}>
-                  {result.risk_score}
+                  {result.security_score}
                 </div>
                 <div style={{ marginTop: 12, fontSize: 20, fontWeight: 700, color: getRiskColor(result.risk_level) }}>
                   {result.risk_level.toUpperCase()} RISK
                 </div>
                 
-                <div style={{ marginTop: 32, width: "100%" }}>
-                  <button 
-                    className="btn btn-danger" 
-                    style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
-                    onClick={() => navigate(`/investigation?ioc=${result.domain}`)}
-                  >
-                    <FaCrosshairs /> Escalate to Investigation
-                  </button>
-                </div>
               </div>
 
               {/* Top Level Info */}
@@ -231,11 +226,8 @@ export default function WebsiteAnalyzer() {
               </div>
             </div>
             
-            <div style={{ marginTop: 24, textAlign: "center" }}>
-              <p className="muted" style={{ fontSize: 13 }}>
-                <strong>Note:</strong> Live attack telemetry unavailable. Connect an authorized security data source (WAF/CDN) in Settings to view observed live attacks for domains you control.
-              </p>
-            </div>
+            <ScanFindings result={result} />
+            <SiteAttacks key={result.domain} domain={result.domain} />
           </motion.div>
         )}
       </AnimatePresence>

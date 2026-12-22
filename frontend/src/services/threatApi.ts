@@ -66,7 +66,7 @@ export interface AiQueryResponse {
   answer: string;
 }
 
-function normalizeThreat(item: any): Threat {
+export function normalizeThreat(item: any): Threat {
   return {
     id: item.id?.toString() ?? crypto.randomUUID(),
     eventUuid: item.eventUuid ?? item.event_uuid,

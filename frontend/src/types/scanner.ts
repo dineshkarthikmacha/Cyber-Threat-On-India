@@ -23,4 +23,7 @@ export interface DomainScanResult {
   security_headers: Record<string, string>;
   otx_pulses: number;
   has_malicious_reputation: boolean;
+  security_score: number;
+  findings: { severity: string; title: string; fix: string }[];
+  ports: { port: number; service: string; open: boolean }[] | null;
 }
