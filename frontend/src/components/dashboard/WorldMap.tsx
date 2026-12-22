@@ -32,6 +32,7 @@ const origins: Record<string, Point> = {
   "united kingdom": [55.4, -3.4],
   "united states": [37.1, -95.7],
   vietnam: [14.1, 108.3],
+  global: [45.0, 10.0],
   "global feed": [45.0, 10.0]
 };
 
