@@ -1,4 +1,4 @@
-import { useState, useEffect, type ComponentType } from "react";
+import { useState, useEffect, useRef, type ComponentType } from "react";
 import { CircleMarker, MapContainer, Polyline, TileLayer, Tooltip } from "react-leaflet";
 import type { Threat } from "../../types/threat";
 import { useThreatDetails } from "../../contexts/ThreatDetailsContext";
@@ -251,22 +251,25 @@ export default function WorldMap({ threats, isDemo }: WorldMapProps) {
   const [ripples, setRipples] = useState<{ id: string; center: Point; color: string }[]>([]);
   const [historicalPoints, setHistoricalPoints] = useState<HistoricalPoint[]>([]);
 
+  const seen = useRef(new Set<string>());
+  const top = (values: string[]) =>
+    Object.entries(values.reduce<Record<string, number>>((n, v) => (v && v !== "Unknown" ? { ...n, [v]: (n[v] ?? 0) + 1 } : n), {}))
+      .sort((x, y) => y[1] - x[1]).slice(0, 5);
+  const box = { position: "absolute", zIndex: 500, background: "rgba(5,10,18,0.85)", border: "1px solid #1a2d45", borderRadius: 8, padding: "8px 12px", fontSize: 10, color: "#cbd5e1" } as const;
+
   useEffect(() => {
     if (!threats.length) return;
 
-    const latestThreat = threats[0];
-    
-    if (activePaths.some((p) => p.id === latestThreat.id)) return;
+    // Draw each event once; unknown origins are listed but get no arc.
+    const latestThreat = threats.slice(0, 8).reverse()
+      .find((t) => !seen.current.has(t.id) && origins[t.sourceCountry.toLowerCase()]);
+    if (!latestThreat) return;
+    seen.current.add(latestThreat.id);
 
     const originName = latestThreat.sourceCountry.toLowerCase();
     const targetName = latestThreat.targetState.toLowerCase();
 
-    let from = origins[originName];
-    if (!from) {
-      const originKeys = Object.keys(origins).filter(k => k !== "india" && k !== "global feed");
-      const randKey = originKeys[Math.floor(Math.random() * originKeys.length)];
-      from = origins[randKey];
-    }
+    const from = origins[originName];
 
     let to = destinations[targetName.replace(" (confirmed target)", "").replace(" (projected feed)", "").replace(" (projected surface)", "")];
     if (!to) {
@@ -321,8 +324,8 @@ export default function WorldMap({ threats, isDemo }: WorldMapProps) {
   return (
     <div className="threat-map" style={{ height: "100%", border: "1px solid #142842", boxShadow: "inset 0 0 15px rgba(22, 123, 184, 0.15)" }}>
       <Map
-        center={[20.5, 78.9]}
-        zoom={4.5}
+        center={[22, 40]}
+        zoom={2}
         zoomControl={true}
         attributionControl={false}
         scrollWheelZoom={true}
@@ -356,8 +359,8 @@ export default function WorldMap({ threats, isDemo }: WorldMapProps) {
           }
         `}</style>
         
-        {/* Google Maps Theme for clarity and accurate city labels */}
-        <TileLayer url="https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}" />
+        {/* Dark base map */}
+        <TileLayer url="https://a.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}.png" />
 
         
         {/* Glowing laser curves - render thick visible outer line first, then sharp solid inner line */}
@@ -527,6 +530,27 @@ export default function WorldMap({ threats, isDemo }: WorldMapProps) {
         <span /> {isDemo ? "DEMO INDIA TELEMETRY" : "LIVE SOC INGRESS STREAM"} · {threats.length} ACTIVE PATHS
       </div>
       
+      {/* Top sources and targets among the loaded events */}
+      <div style={{ ...box, right: 12, top: 12, minWidth: 150 }}>
+        {([["TOP SOURCES", top(threats.map((t) => t.sourceCountry))], ["TOP TARGETS", top(threats.map((t) => t.targetState))]] as const).map(([title, rows]) => (
+          <div key={title} style={{ marginBottom: 6 }}>
+            <strong>{title}</strong>
+            {rows.map(([name, count]) => (
+              <div key={name} style={{ display: "flex", justifyContent: "space-between", gap: 10 }}><span>{name}</span><span>{count}</span></div>
+            ))}
+          </div>
+        ))}
+      </div>
+
+      {/* Latest events */}
+      <div style={{ ...box, left: 12, bottom: 44, maxWidth: "60%", fontFamily: "monospace" }}>
+        {threats.slice(0, 6).map((t) => (
+          <div key={t.id} onClick={() => openDrawer(t)} style={{ cursor: "pointer", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+            <span style={{ color: colorFor(t.severity) }}>●</span> {new Date(t.timestamp).toLocaleTimeString()} {t.sourceType === "SIMULATOR" ? "[DEMO] " : ""}{t.attackType} · {t.sourceCountry} → {t.targetState}
+          </div>
+        ))}
+      </div>
+
       {/* Map Legend Overlay */}
       <div style={{ position: "absolute", zIndex: 500, right: 16, bottom: 15, background: "rgba(10, 15, 26, 0.8)", border: "1px solid #1a2d45", padding: "10px 14px", borderRadius: 8, backdropFilter: "blur(8px)", fontSize: 10, color: "#cbd5e1" }}>
         <div style={{ fontWeight: 700, marginBottom: 8, color: "#f0f6fc", fontSize: 11 }}>THREAT LEGEND</div>
