@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, type ComponentType } from "react";
-import { CircleMarker, MapContainer, Polyline, TileLayer, Tooltip } from "react-leaflet";
+import { CircleMarker, MapContainer, Polyline, Tooltip, useMap } from "react-leaflet";
 import type { Threat } from "../../types/threat";
 import { useThreatDetails } from "../../contexts/ThreatDetailsContext";
 
@@ -8,6 +8,45 @@ const Dot = CircleMarker as unknown as ComponentType<Record<string, unknown>>;
 const Line = Polyline as unknown as ComponentType<Record<string, unknown>>;
 
 type Point = [number, number];
+
+
+/**
+ * Lightweight self-contained vector background. It avoids external raster
+ * tile services so the map never degrades into an API-key-required watermark.
+ */
+function OfflineWorldBase() {
+  const map = useMap();
+
+  useEffect(() => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" preserveAspectRatio="none">' +
+      '<defs><pattern id="ictipGrid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#163047" stroke-width=".65" opacity=".55"/></pattern><radialGradient id="ictipOcean"><stop offset="0" stop-color="#10283b"/><stop offset="1" stop-color="#07111d"/></radialGradient></defs>' +
+      '<rect width="1000" height="500" fill="url(#ictipOcean)"/><rect width="1000" height="500" fill="url(#ictipGrid)"/>' +
+      '<g fill="#19384a" stroke="#2b6170" stroke-width="1.5" stroke-linejoin="round">' +
+      '<path d="M65 95l35-28 48-10 28 16 33 3 18 21-13 19-31 4-7 24-24 18-9 31-23 8-11-20-24-8-9-31-22-12-16-25z"/>' +
+      '<path d="M180 205l29 11 21 31-3 32-17 28-8 42-19 49-19-15-7-37-17-29 4-34-13-31 21-37z"/>' +
+      '<path d="M292 91l26-17 37 6 18 16-12 16-42 2-24-10z"/>' +
+      '<path d="M385 103l28-17 54 2 35 13 16 28-18 19-38-5-20 21-35-8-24-25z"/>' +
+      '<path d="M435 169l42-18 44 16 19 40-15 49-27 43-22 61-25 23-17-32-1-45-20-39 10-42-15-31z"/>' +
+      '<path d="M497 107l38-22 65 3 37-18 70 13 41 26-12 25-47 8-23 25-46-7-35 17-40-17-30 8-23-27z"/>' +
+      '<path d="M558 198l47-14 44 18 17 33-20 35-30 9-22-26-25-7-18-28z"/>' +
+      '<path d="M672 294l30-13 30 13 12 28-28 24-32-13-16-20z"/>' +
+      '<path d="M790 119l29-12 36 13 22 31-16 28-33-5-29-26z"/>' +
+      '<path d="M875 205l22-12 27 19 5 31-25 15-25-22z"/>' +
+      '<path d="M748 355l24-9 21 14-7 21-29 4-18-13z"/></g>' +
+      '<g fill="none" stroke="#285064" stroke-width="1" opacity=".55"><path d="M0 125H1000M0 250H1000M0 375H1000"/><path d="M250 0V500M500 0V500M750 0V500"/></g>' +
+      '<g fill="#8ab3c2" font-family="Arial,sans-serif" font-size="10" opacity=".55" letter-spacing="2"><text x="86" y="250">NORTH AMERICA</text><text x="405" y="290">AFRICA</text><text x="555" y="115">ASIA</text><text x="160" y="440">SOUTH AMERICA</text><text x="835" y="420">PACIFIC</text></g></svg>';
+
+    const overlay = (window as any).L.svgOverlay(
+      new Blob([svg], { type: "image/svg+xml" }),
+      [[-85, -180], [85, 180]],
+      { interactive: false, opacity: 1 }
+    );
+    overlay.addTo(map);
+    return () => { map.removeLayer(overlay); };
+  }, [map]);
+
+  return null;
+}
 
 // Geographic coordinates for threat origins
 const origins: Record<string, Point> = {
@@ -359,8 +398,8 @@ export default function WorldMap({ threats, isDemo }: WorldMapProps) {
           }
         `}</style>
         
-        {/* Dark base map */}
-        <TileLayer url="https://a.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}.png" />
+        {/* Self-contained SVG basemap; no external tile API key required. */}
+        <OfflineWorldBase />
 
         
         {/* Glowing laser curves - render thick visible outer line first, then sharp solid inner line */}
