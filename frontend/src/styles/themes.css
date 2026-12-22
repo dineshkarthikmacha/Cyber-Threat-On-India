@@ -1,0 +1,51 @@
+/* Colour themes */
+:root { --rgb: 49,214,197; --accent2: #3a7bff; }
+:root[data-theme="matrix"] { --accent: #39ff88; --accent2: #0fb5a0; --rgb: 57,255,136; --bg-base: #040b07; }
+:root[data-theme="neon"] { --accent: #b57bff; --accent2: #ff4fd8; --rgb: 181,123,255; --bg-base: #0b0716; }
+:root[data-theme="amber"] { --accent: #ffb000; --accent2: #ff6a00; --rgb: 255,176,0; --bg-base: #0d0903; }
+
+/* Font sets */
+:root { --font-head: "Orbitron", sans-serif; --font-body: "Exo 2", sans-serif; }
+:root[data-font="tactical"] { --font-head: "Rajdhani", sans-serif; --font-body: "Rajdhani", sans-serif; }
+:root[data-font="terminal"] { --font-head: "JetBrains Mono", monospace; --font-body: "JetBrains Mono", monospace; }
+:root[data-font="clean"] { --font-head: "Inter", sans-serif; --font-body: "Inter", sans-serif; }
+body, .page { font-family: var(--font-body) !important; }
+h1, h2, .section-title, .eyebrow, .btn { font-family: var(--font-head) !important; }
+h1 { color: var(--text-primary); text-shadow: 0 0 18px rgba(var(--rgb), .45); }
+
+/* Panels with angled corners and a soft accent glow */
+.app-shell {
+  background:
+    linear-gradient(rgba(var(--rgb),.045) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(var(--rgb),.045) 1px, transparent 1px) 0 0 / 32px 32px,
+    radial-gradient(circle at 85% 0%, rgba(var(--rgb),.14), transparent 34rem),
+    var(--bg-base);
+}
+.page .panel { border-color: rgba(var(--rgb),.28) !important; box-shadow: inset 0 0 28px rgba(var(--rgb),.05); }
+.panel::before { width: 70px; height: 2px; box-shadow: 0 0 10px var(--accent); }
+.panel-interactive:hover { box-shadow: 0 0 22px rgba(var(--rgb),.3), inset 0 0 28px rgba(var(--rgb),.08); }
+
+/* Buttons */
+.btn {
+  text-transform: uppercase; letter-spacing: .08em; font-size: .7rem; border-radius: 0;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+.btn-primary { background: linear-gradient(110deg, var(--accent), var(--accent2)) !important; color: #04101a !important; }
+.btn-secondary { background: rgba(var(--rgb),.1); color: var(--accent); border-color: rgba(var(--rgb),.5); }
+.btn-secondary:hover:not(:disabled) { background: rgba(var(--rgb),.22); border-color: var(--accent); }
+.btn:hover:not(:disabled) { filter: drop-shadow(0 0 8px rgba(var(--rgb),.6)); }
+.btn:focus-visible, .tech:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+
+.tech { background: rgba(var(--rgb),.08); font-family: var(--font-body); }
+.tech:hover, .tech[aria-pressed="true"] { border-color: var(--accent); }
+.theme-menu { position: absolute; right: 0; top: calc(100% + 8px); width: 190px; padding: 12px; z-index: 1500; background: var(--bg-elevated); border: 1px solid var(--accent); }
+.case { margin-top: 8px; padding: 10px; border: 1px solid var(--border); border-left: 3px solid #55a7ff; font-size: 12px; color: var(--text-primary); }
+.case a { color: var(--accent); font-weight: 700; }
+.sev-critical { border-left-color: #ff4d5a; }
+.sev-high { border-left-color: #ff914d; }
+.sev-medium { border-left-color: #f4c65e; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Sidebar follows the theme (overrides its inline colours) */
+.sidebar a.active { background: rgba(var(--rgb),.14) !important; border-left-color: var(--accent) !important; }
+.sidebar a.active svg { color: var(--accent); filter: drop-shadow(0 0 6px var(--accent)) !important; }

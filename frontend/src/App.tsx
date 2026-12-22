@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import AppLayout from "./layouts/AppLayout";
 import { ThreatDetailsProvider } from "./contexts/ThreatDetailsContext";
 import ProtectedRoute from "./components/common/ProtectedRoute";
@@ -15,6 +15,11 @@ const ThreatMapPage = lazy(() => import("./pages/ThreatMapPage"));
 const InvestigationView = lazy(() => import("./pages/InvestigationView"));
 const WebsiteAnalyzer = lazy(() => import("./pages/WebsiteAnalyzer"));
 
+const MitreExplorer = lazy(() => import("./pages/MitreExplorer"));
+const Analytics = lazy(() => import("./pages/Analytics"));
+
+const Incidents = lazy(() => import("./pages/Incidents"));
+
 // Global fallback loader
 const GlobalLoader = () => (
   <div style={{ width: "100vw", height: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#050e18", color: "#8da5c4", gap: 20 }}>
@@ -25,6 +30,7 @@ const GlobalLoader = () => (
 );
 
 export default function App() {
+  const { search } = useLocation();
   return (
     <ThreatDetailsProvider>
       <Suspense fallback={<GlobalLoader />}>
@@ -32,10 +38,13 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route element={<AppLayout />}>
             <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/threat-feed" element={<ThreatFeed />} />
+            <Route path="/threat-feed" element={<ThreatFeed key={search} />} />
             <Route path="/india" element={<IndiaView />} />
             <Route path="/ioc-search" element={<IocSearch />} />
             <Route path="/reports" element={<Reports />} />
+            <Route path="/incidents" element={<ProtectedRoute><Incidents /></ProtectedRoute>} />
+            <Route path="/mitre" element={<MitreExplorer />} />
+            <Route path="/analytics" element={<Analytics />} />
             <Route path="/threat-map" element={<ThreatMapPage />} />
             <Route path="/analyze" element={<ProtectedRoute><WebsiteAnalyzer /></ProtectedRoute>} />
             <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />

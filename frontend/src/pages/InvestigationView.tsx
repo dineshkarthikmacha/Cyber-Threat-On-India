@@ -12,6 +12,8 @@ import MitrePanel from "../components/investigation/MitrePanel";
 import AiAnalysisPanel from "../components/investigation/AiAnalysisPanel";
 import ResponsePanel from "../components/investigation/ResponsePanel";
 
+import { NEXT } from "../services/workflow";
+
 export default function InvestigationView() {
   const { eventId } = useParams();
   const navigate = useNavigate();
@@ -33,13 +35,8 @@ export default function InvestigationView() {
       setError(null);
       // Determine if eventId is simulation or integer
       let attackId;
-      if (eventId.startsWith("sim-")) {
-        setError("Simulation events cannot be investigated in the DB.");
-        setLoading(false);
-        return;
-      } else {
-        attackId = parseInt(eventId, 10);
-      }
+      // Live stream IDs carry a "sim-" or "sensor-" prefix
+      attackId = parseInt(eventId.replace(/^(sim|sensor)-/, ""), 10);
       
       if (isNaN(attackId)) {
         throw new Error("Invalid attack ID");
@@ -105,7 +102,7 @@ export default function InvestigationView() {
   const { attack } = investigation;
   const isConfirmed = attack.target_state && attack.target_state.includes("Confirmed");
   
-  const statusOptions = ["NEW", "TRIAGE", "INVESTIGATING", "MONITORING", "RESOLVED", "FALSE POSITIVE"];
+  const statusOptions = [investigation.status, ...(NEXT[investigation.status] ?? [])];
 
   return (
     <div className="page" style={{ display: "flex", flexDirection: "column", gap: 24 }}>

@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { useSearchParams } from "react-router-dom";
 import ThreatTable from "../components/dashboard/ThreatTable";
 import { getLiveThreatFeed } from "../services/threatApi";
 import type { Threat } from "../types/threat";
@@ -7,8 +8,9 @@ import { downloadReportCsv } from "../services/threatApi";
 import { TableSkeleton } from "../components/common/SkeletonLoader";
 
 export default function ThreatFeed() {
-  const [query, setQuery] = useState("");
-  const [severity, setSeverity] = useState("All");
+  const [params] = useSearchParams();
+  const [query, setQuery] = useState(params.get("q") ?? "");
+  const [severity, setSeverity] = useState(params.get("severity") ?? "All");
   const [source, setSource] = useState("All");
   
   const [threats, setThreats] = useState<Threat[]>([]);

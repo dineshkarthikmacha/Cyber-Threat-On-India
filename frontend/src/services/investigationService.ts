@@ -20,6 +20,8 @@ export interface Investigation {
 }
 
 export const investigationService = {
+  list: async (): Promise<Investigation[]> => (await api.get("/investigations")).data,
+
   getInvestigation: async (id: number): Promise<Investigation> => {
     const response = await api.get(`/investigations/${id}`);
     return response.data;

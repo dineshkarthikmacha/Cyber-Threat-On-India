@@ -66,7 +66,7 @@ export default function AttackTicker({ threats }: AttackTickerProps) {
           }}
         />
         <span style={{ fontSize: 11, fontWeight: 800, color: "#ff6374", letterSpacing: "0.08em", textTransform: "uppercase" }}>
-          LIVE
+          {threats.some((t) => t.sourceType === "SIMULATOR") ? "SIM" : "LIVE"}
         </span>
       </div>
 

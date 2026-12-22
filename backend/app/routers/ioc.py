@@ -56,24 +56,19 @@ def lookup_ioc(
             "last_seen": max(m.timestamp for m in db_matches).isoformat() + "Z"
         }
     else:
-        # Simulate enrichment for external indicators to showcase lookup performance
-        # Rather than returning 404, we dynamically construct a report using standard threat metrics
-        indicator_type = detect_indicator_type(indicator_stripped)
-        severity, confidence, risk_score = simulate_reputation(indicator_stripped, indicator_type)
-        rec_action = get_recommendation(severity, indicator_type)
-        
+        # Unknown is not malicious: report absence of evidence, never a generated score
         return {
             "found": False,
             "indicator": indicator_stripped,
-            "type": indicator_type,
-            "risk_score": risk_score,
-            "severity": severity,
-            "confidence": confidence,
-            "mitre_tactic": "T1110" if indicator_type == "ip" else "T1566",
-            "attack_type": "External reputation lookup",
-            "sources": ["AlienVault OTX (External)", "AbuseIPDB (External)"],
-            "description": f"No active alerts found in ICTIP honeypots for '{indicator_stripped}'. External intelligence check reports reputation matches.",
-            "recommendation": rec_action,
+            "type": detect_indicator_type(indicator_stripped),
+            "risk_score": None,
+            "severity": "Unknown",
+            "confidence": None,
+            "mitre_tactic": None,
+            "attack_type": "No matching intelligence",
+            "sources": [],
+            "description": "No record of this indicator in the ICTIP database. This does not show that it is safe.",
+            "recommendation": "Check external reputation sources and your own logs before acting.",
             "last_seen": None
         }
 
@@ -96,20 +91,6 @@ def calculate_risk_score(severity: str, confidence: int) -> int:
     # Weight confidence
     score = int(base * 0.7 + confidence * 0.3)
     return min(100, max(10, score))
-
-def simulate_reputation(val: str, ind_type: str) -> tuple[str, int, int]:
-    # Determine deterministic values based on hash of indicator for consistent UI
-    hash_sum = sum(ord(c) for c in val)
-    confidence = 50 + (hash_sum % 45)
-    
-    if hash_sum % 4 == 0:
-        return "Critical", confidence, calculate_risk_score("Critical", confidence)
-    elif hash_sum % 4 == 1:
-        return "High", confidence, calculate_risk_score("High", confidence)
-    elif hash_sum % 4 == 2:
-        return "Medium", confidence, calculate_risk_score("Medium", confidence)
-    else:
-        return "Low", confidence, calculate_risk_score("Low", confidence)
 
 def get_recommendation(severity: str, ind_type: str) -> str:
     if severity in ["Critical", "High"]:

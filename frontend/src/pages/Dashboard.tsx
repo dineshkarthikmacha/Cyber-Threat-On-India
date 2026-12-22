@@ -131,10 +131,10 @@ export default function Dashboard() {
 
       {/* Dynamic Counter Panels */}
       <AttackCounter
-        total={overview.total_events || threats.length}
-        critical={overview.critical_events || threats.filter((t) => t.severity === "Critical").length}
-        campaigns={overview.active_campaigns || new Set(threats.map((t) => t.attackType)).size}
-        regions={overview.targeted_regions || new Set(threats.map((t) => t.targetState)).size}
+        total={overview.total_events}
+        critical={overview.critical_events}
+        campaigns={overview.active_campaigns}
+        regions={overview.targeted_regions}
         isOffline={isUnavailable}
         isDemo={isDemo}
       />
@@ -227,7 +227,7 @@ export default function Dashboard() {
             <p className="section-subtitle" style={{ fontSize: "0.9rem" }}>State-level concentration and defensive posture ranking</p>
           </div>
           <span className="muted" style={{ fontSize: 13 }}>
-            {(overview.total_events || threats.length).toLocaleString()} events tracked
+            {overview.total_events.toLocaleString()} events tracked
           </span>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 24, marginTop: 24 }}>

@@ -143,15 +143,4 @@ def get_timeline_stats(db: Session) -> list[dict]:
     )
     
     timeline = [{"time": r[0], "attacks": r[1]} for r in results]
-    if not timeline:
-        # Seed dummy hours so Recharts renders a nice graph if there's no data
-        now_hour = datetime.utcnow().hour
-        timeline = [
-            {"time": f"{(now_hour - i) % 24:02d}", "attacks": random_attacks(i)}
-            for i in reversed(range(7))
-        ]
     return timeline
-
-def random_attacks(index: int) -> int:
-    import random
-    return random.randint(50, 180)

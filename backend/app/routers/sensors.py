@@ -9,7 +9,7 @@ from app.models.sensor import Sensor
 from app.schemas.sensor import SensorCreate, SensorResponse, SensorTokenResponse, SensorEventIngest, SensorHeartbeat
 from app.services.normalizer import normalize_sensor_event
 from app.services.enrichment import enrich_sensor_event
-from app.services.security import get_current_user
+from app.services.security import get_current_user, get_admin_user
 from app.models.user import User
 from app.services.websocket_manager import manager
 
@@ -28,7 +28,7 @@ def get_sensor_by_token(token: str, db: Session) -> Sensor:
 def register_sensor(
     sensor_in: SensorCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_admin_user)
 ):
     """Admin-only endpoint to register a new sensor and obtain its API token."""
     existing = db.query(Sensor).filter(Sensor.name == sensor_in.name).first()

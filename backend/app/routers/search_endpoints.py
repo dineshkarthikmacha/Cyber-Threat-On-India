@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Query, HTTPException
+from fastapi import APIRouter, Query, HTTPException, Depends
+from app.services.security import get_admin_user
 from typing import Optional, List, Dict
 from datetime import datetime, timedelta
 from app.services.search_service import search_service
@@ -115,7 +116,7 @@ async def search_iocs(
         logger.error(f"IOC search failed: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
-@router.post("/threats/index")
+@router.post("/threats/index", dependencies=[Depends(get_admin_user)])
 async def index_threat(threat_data: Dict):
     """
     Index a new threat
@@ -135,7 +136,7 @@ async def index_threat(threat_data: Dict):
         logger.error(f"Index failed: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
-@router.post("/threats/bulk-index")
+@router.post("/threats/bulk-index", dependencies=[Depends(get_admin_user)])
 async def bulk_index_threats(threats: List[Dict]):
     """
     Bulk index multiple threats
@@ -155,7 +156,7 @@ async def bulk_index_threats(threats: List[Dict]):
         logger.error(f"Bulk index failed: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
-@router.delete("/threats/{doc_id}")
+@router.delete("/threats/{doc_id}", dependencies=[Depends(get_admin_user)])
 async def delete_threat(doc_id: str):
     """
     Delete a threat document

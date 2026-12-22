@@ -3,7 +3,15 @@ import type { Threat } from "../types/threat";
 
 export interface LiveFeedResponse {
   items: Threat[];
-  meta: { mode?: "live" | "demo"; sources?: string[]; refreshed_at?: string };
+  meta: { mode?: DataMode; sources?: string[]; refreshed_at?: string };
+}
+
+export type DataMode = "live" | "demo" | "mixed" | "empty";
+
+export function getDataMode(items: Threat[]): DataMode {
+  if (!items.length) return "empty";
+  const sim = items.filter((t) => t.sourceType === "SIMULATOR" || t.eventClassification === "SIMULATED").length;
+  return sim === 0 ? "live" : sim === items.length ? "demo" : "mixed";
 }
 
 export interface OverviewStats {
@@ -39,10 +47,10 @@ export interface IocLookupResponse {
   found: boolean;
   indicator: string;
   type: string;
-  risk_score: number;
+  risk_score: number | null;
   severity: string;
-  confidence: number;
-  mitre_tactic: string;
+  confidence: number | null;
+  mitre_tactic: string | null;
   attack_type: string;
   sources: string[];
   description: string;
@@ -97,7 +105,7 @@ export async function getLiveThreatFeed(
   return {
     items,
     meta: {
-      mode: items.length > 0 ? "live" : "demo",
+      mode: getDataMode(items),
       sources: Array.from(new Set(items.map((i) => i.source ?? "Intelligence Feed"))),
       refreshed_at: new Date().toISOString(),
     },

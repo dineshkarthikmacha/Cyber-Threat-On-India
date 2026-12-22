@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 interface AttackCounterProps {
   total: number;
   critical: number;
@@ -20,33 +22,39 @@ export default function AttackCounter({ total, critical, campaigns, regions, isO
       {[
         {
           label: "TOTAL INVESTIGATED INDICATORS",
+          to: "/threat-feed",
           value: total.toLocaleString(),
           color: "#0ea5e9",
           desc: "Accumulated intelligence"
         },
         {
           label: "CRITICAL SEVERITY ALERTS",
+          to: "/threat-feed?severity=Critical",
           value: critical.toLocaleString(),
           color: "#ff6374",
           desc: "Prioritized defense tickets"
         },
         {
-          label: "ACTIVE THREAT CAMPAIGNS",
+          label: "ATTACK CATEGORIES",
+          to: "/analytics",
           value: campaigns.toLocaleString(),
           color: "#fb8b32",
-          desc: "Distinct malware/exploit families"
+          desc: "Distinct event classifications"
         },
         {
           label: "TARGETED INDIAN REGIONS",
+          to: "/india",
           value: `${regions} States`,
           color: "#50d7a9",
           desc: "State-level telemetry mappings"
         }
       ].map((item, idx) => (
-        <div
+        <Link
+          to={item.to}
           key={idx}
-          className="panel"
+          className="panel panel-interactive"
           style={{
+            textDecoration: "none",
             padding: "20px 24px",
             position: "relative",
             overflow: "hidden",
@@ -102,7 +110,7 @@ export default function AttackCounter({ total, critical, campaigns, regions, isO
               </div>
             )}
           </div>
-        </div>
+        </Link>
       ))}
     </div>
   );

@@ -82,6 +82,9 @@ services:
       - "8000:8000"
     environment:
       DATABASE_URL: postgresql://ictip_user:secure_password@postgres:5432/ictip
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      JWT_SECRET: ${JWT_SECRET:-}
       REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_DB: 0

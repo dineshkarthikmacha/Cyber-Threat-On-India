@@ -1,6 +1,9 @@
 import { useState, useEffect } from "react";
 import { FaBell, FaSignOutAlt, FaBars } from "react-icons/fa";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import ThemePicker from "./ThemePicker";
+import CommandPalette from "./CommandPalette";
+import DataModeBadge from "./DataModeBadge";
 import { getSessionUser, logoutAnalyst } from "../../services/authService";
 
 export default function Navbar({ onMenuToggle }: { onMenuToggle?: () => void }) {
@@ -28,6 +31,12 @@ export default function Navbar({ onMenuToggle }: { onMenuToggle?: () => void }) 
     if (path.includes("ioc-search")) return "IOC Search";
     if (path.includes("reports")) return "Intelligence Reports";
     if (path.includes("settings")) return "Settings";
+    if (path.includes("incidents")) return "Incident Board";
+    if (path.includes("mitre")) return "MITRE ATT&CK";
+    if (path.includes("analytics")) return "Threat Analytics";
+    if (path.includes("threat-map")) return "Global Threat Map";
+    if (path.includes("analyze")) return "Website Analyzer";
+    if (path.includes("investigation")) return "Investigation";
     return "Dashboard";
   };
   const pageTitle = getPageTitle(location.pathname);
@@ -63,9 +72,7 @@ export default function Navbar({ onMenuToggle }: { onMenuToggle?: () => void }) 
           <span style={{ color: "#8190a6" }}>ICTIP</span>
           <span style={{ color: "#485b73", fontSize: 10 }}>/</span>
           <span style={{ color: "#e2effc", fontWeight: 650 }}>{pageTitle}</span>
-          <span style={{ color: "#ff6374", marginLeft: 8, fontSize: 9, fontWeight: 700, padding: "3px 8px", background: "#ff637416", borderRadius: 4, letterSpacing: ".05em" }}>
-            ELEVATED POSTURE
-          </span>
+          <DataModeBadge />
         </div>
       </div>
       </div>
@@ -81,11 +88,12 @@ export default function Navbar({ onMenuToggle }: { onMenuToggle?: () => void }) 
       </div>
       
       <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-        <div style={{ position: "relative", marginRight: 8, cursor: "pointer" }} title="Notifications">
-          <FaBell size={18} color="#9bacc0" />
-          <span style={{ position: "absolute", right: -3, top: -4, width: 8, height: 8, borderRadius: "50%", background: "#ff6576", border: "2px solid #080e19" }} />
-        </div>
-        
+        <ThemePicker />
+        <CommandPalette />
+        <Link to="/threat-feed?severity=Critical" title="View critical events" aria-label="View critical events">
+          <FaBell size={18} color="#91a0b3" />
+        </Link>
+
         <div style={{ display: "flex", alignItems: "center", gap: 10, borderLeft: "1px solid #26364d", paddingLeft: 16 }}>
           <div
             style={{

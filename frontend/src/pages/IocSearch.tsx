@@ -30,14 +30,15 @@ export default function IocSearch() {
     }
   };
 
-  const getRiskColor = (score: number) => {
+  const getRiskColor = (score: number | null) => {
+    if (score === null) return "#91a0b3";
     if (score >= 80) return "#ff6374"; // Critical Red
     if (score >= 50) return "#fb8b32"; // High Orange
     return "#50d7a9";                  // Low Green
   };
 
   const formatDate = (isoString: string | null) => {
-    if (!isoString) return "N/A (Reputation check)";
+    if (!isoString) return "Never seen";
     try {
       return new Date(isoString).toLocaleString();
     } catch {
@@ -141,13 +142,13 @@ export default function IocSearch() {
                     textTransform: "uppercase"
                   }}
                 >
-                  {result.severity} Severity Alarms
+                  {result.found ? `${result.severity} severity` : "No intelligence found"}
                 </span>
                 <h2 style={{ fontSize: 18, margin: "8px 0 2px", color: "#f8fafc", fontFamily: "monospace" }}>
                   {result.indicator}
                 </h2>
                 <div style={{ fontSize: 10, color: "#6a7b95" }}>
-                  Indicator Class: {result.type.toUpperCase()} · Feeds: {result.sources.join(", ")}
+                  Indicator Class: {result.type.toUpperCase()} · Feeds: {result.sources.join(", ") || "none"}
                 </div>
               </div>
               
@@ -156,7 +157,7 @@ export default function IocSearch() {
                 <div style={{ textAlign: "right" }}>
                   <div style={{ fontSize: 9, color: "#8190a6" }}>CALCULATED RISK SCORE</div>
                   <div style={{ fontSize: 22, fontWeight: 800, color: getRiskColor(result.risk_score), fontFamily: "monospace" }}>
-                    {result.risk_score}/100
+                    {result.risk_score === null ? "—" : `${result.risk_score}/100`}
                   </div>
                 </div>
                 <div style={{ width: 8, height: 48, background: "#1a2a3e", borderRadius: 4, position: "relative" }}>
@@ -166,7 +167,7 @@ export default function IocSearch() {
                       bottom: 0,
                       left: 0,
                       right: 0,
-                      height: `${result.risk_score}%`,
+                      height: `${result.risk_score ?? 0}%`,
                       background: getRiskColor(result.risk_score),
                       borderRadius: 4,
                       boxShadow: `0 0 12px ${getRiskColor(result.risk_score)}`,
@@ -257,19 +258,19 @@ export default function IocSearch() {
                       </span>
                     ) : (
                       <span style={{ color: "#fb8b32", fontWeight: 650, display: "flex", alignItems: "center", gap: 4 }}>
-                        <FaExclamationTriangle size={10} /> Reputation Only
+                        <FaExclamationTriangle size={10} /> Not in database
                       </span>
                     )}
                   </div>
 
                   <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: "1px solid #1a2a3e" }}>
                     <span style={{ color: "#8190a6" }}>Confidence Rating</span>
-                    <span style={{ color: "#e2effc", fontWeight: 650, fontFamily: "monospace" }}>{result.confidence}%</span>
+                    <span style={{ color: "#e2effc", fontWeight: 650, fontFamily: "monospace" }}>{result.confidence === null ? "—" : `${result.confidence}%`}</span>
                   </div>
 
                   <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: "1px solid #1a2a3e" }}>
                     <span style={{ color: "#8190a6" }}>MITRE ATT&CK Mapping</span>
-                    <span style={{ color: "#3ab7f5", fontWeight: 650, fontFamily: "monospace" }}>{result.mitre_tactic}</span>
+                    <span style={{ color: "#3ab7f5", fontWeight: 650, fontFamily: "monospace" }}>{result.mitre_tactic ?? "—"}</span>
                   </div>
 
                   <div style={{ display: "flex", justifyContent: "space-between", paddingTop: 10 }}>
@@ -283,7 +284,7 @@ export default function IocSearch() {
                 
                 <div style={{ padding: "0 10px", fontSize: 10, color: "#6a7b95", lineHeight: 1.4 }}>
                   <FaInfoCircle size={10} style={{ marginRight: 6 }} />
-                  Reputation data is updated dynamically from integrated threat intelligence servers.
+                  Results come only from indicators stored in the ICTIP database.
                 </div>
               </div>
             </div>

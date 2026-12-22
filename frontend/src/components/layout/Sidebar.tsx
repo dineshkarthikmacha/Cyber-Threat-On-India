@@ -1,17 +1,20 @@
 import { useState, useEffect } from "react";
-import { FaGlobeAsia, FaSearch, FaCog, FaShieldAlt, FaSatelliteDish, FaFileAlt, FaBars, FaChevronLeft } from "react-icons/fa";
+import { FaGlobeAsia, FaSearch, FaCog, FaShieldAlt, FaSatelliteDish, FaFileAlt, FaBars, FaChevronLeft, FaThLarge, FaChartBar } from "react-icons/fa";
 import { NavLink, useLocation } from "react-router-dom";
 import { hasActiveSession } from "../../services/authService";
 
 const nav = [
-  { to: "/dashboard", label: "Command Center", icon: FaSatelliteDish, shortcut: "D" },
-  { to: "/threat-feed", label: "Threat Feed", icon: FaShieldAlt, shortcut: "T" },
-  { to: "/india", label: "India View", icon: FaGlobeAsia, shortcut: "I" },
-  { to: "/threat-map", label: "Threat Map", icon: FaGlobeAsia, shortcut: "M" },
-  { to: "/ioc-search", label: "IOC Search", icon: FaSearch, shortcut: "S" },
-  { to: "/analyze", label: "Website Analyzer", icon: FaGlobeAsia, shortcut: "W" },
-  { to: "/reports", label: "Reports", icon: FaFileAlt, shortcut: "R" },
-  { to: "/settings", label: "Settings", icon: FaCog, shortcut: "G" }
+  { group: "Command Center", to: "/dashboard", label: "Overview", icon: FaSatelliteDish },
+  { group: "Command Center", to: "/threat-map", label: "Global Threat Map", icon: FaGlobeAsia },
+  { group: "Command Center", to: "/threat-feed", label: "Live Threat Feed", icon: FaShieldAlt },
+  { group: "Operations", to: "/incidents", label: "Incident Board", icon: FaShieldAlt },
+  { group: "Intelligence", to: "/ioc-search", label: "IOC Search", icon: FaSearch },
+  { group: "Intelligence", to: "/mitre", label: "MITRE ATT&CK", icon: FaThLarge },
+  { group: "Attack Surface", to: "/analyze", label: "Website Analyzer", icon: FaSearch },
+  { group: "Analytics", to: "/analytics", label: "Threat Analytics", icon: FaChartBar },
+  { group: "Analytics", to: "/india", label: "India Geography", icon: FaGlobeAsia },
+  { group: "Analytics", to: "/reports", label: "Reports", icon: FaFileAlt },
+  { group: "System", to: "/settings", label: "Settings", icon: FaCog }
 ];
 
 interface SidebarProps {
@@ -134,28 +137,11 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
         </button>
       )}
 
-      {/* Section Label */}
-      {!collapsed && (
-        <div
-          className="sidebar-section-label"
-          style={{
-            padding: "0 10px 6px",
-            fontSize: 9,
-            color: "#55c5ff",
-            letterSpacing: ".14em",
-            fontWeight: 700,
-            textTransform: "uppercase"
-          }}
-        >
-          Operations
-        </div>
-      )}
-
       {/* Navigation Items */}
       <nav style={{ flex: 1, display: "flex", flexDirection: "column", gap: 1 }}>
         {nav
-          .filter(item => item.to !== "/settings" || hasActiveSession())
-          .map(({ to, label, icon: Icon }, idx) => {
+          .filter(item => !["/settings", "/incidents"].includes(item.to) || hasActiveSession())
+          .map(({ group, to, label, icon: Icon }, idx, items) => {
           const isActive = location.pathname === to;
           const isHovered = hoveredIdx === idx;
 
@@ -167,6 +153,9 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
               onMouseLeave={() => setHoveredIdx(null)}
               style={{ position: "relative" }}
             >
+              {!collapsed && items[idx - 1]?.group !== group && (
+                <div className="eyebrow sidebar-section-label" style={{ fontSize: 9, padding: "10px 10px 4px" }}>{group}</div>
+              )}
               <NavLink
                 to={to}
                 style={{
@@ -258,10 +247,10 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
                 animation: "pulse-dot 2s infinite"
               }}
             />
-            SYSTEM ACTIVE
+            ICTIP CONSOLE
           </div>
           <div className="muted" style={{ fontSize: 10, marginTop: 7 }}>
-            All feeds are running in active telemetry.
+            Press Ctrl+K to search.
           </div>
           <div className="muted" style={{ fontSize: 10, marginTop: 7 }}>
             Contact: <a href="mailto:dineshkarthik1839@gmail.com" style={{ color: "#55c5ff", textDecoration: "none" }}>dineshkarthik1839@gmail.com</a>
@@ -273,7 +262,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
       {collapsed && (
         <div style={{ display: "flex", justifyContent: "center", marginTop: 16 }}>
           <span
-            title="System active"
+            title="ICTIP console"
             style={{
               width: 8,
               height: 8,

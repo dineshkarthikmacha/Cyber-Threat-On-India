@@ -60,24 +60,25 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         logger.warning(f"Skipped column auto-migration: {e}")
     
-    # 2. Seed default analyst user
-    db = SessionLocal()
-    try:
-        user = db.query(User).filter(User.email == "dineshkarthik1839@gmail.com").first()
-        if not user:
-            default_user = User(
-                email="dineshkarthik1839@gmail.com",
-                hashed_password=get_password_hash("A73897389@"),
-                role="admin"
-            )
-            db.add(default_user)
+    # 2. Seed or rotate the admin account from environment variables only
+    admin_email = os.getenv("ADMIN_EMAIL")
+    admin_password = os.getenv("ADMIN_PASSWORD")
+    if admin_email and admin_password:
+        db = SessionLocal()
+        try:
+            user = db.query(User).filter(User.email == admin_email).first()
+            if not user:
+                db.add(User(email=admin_email, hashed_password=get_password_hash(admin_password), role="admin"))
+            else:
+                user.hashed_password = get_password_hash(admin_password)
             db.commit()
-            logger.info("Default analyst user seeded")
-    except Exception as e:
-        logger.error(f"Error seeding user: {e}")
-    finally:
-        db.close()
-        
+        except Exception as e:
+            logger.error(f"Error seeding admin user: {e}")
+        finally:
+            db.close()
+    else:
+        logger.warning("ADMIN_EMAIL/ADMIN_PASSWORD not set - no admin account seeded")
+
     # Check Redis connection
     if redis_config.health_check():
         logger.info("✅ Redis connection established")
@@ -129,10 +130,7 @@ async def global_exception_handler(request, exc):
     traceback.print_exc()
     return JSONResponse(
         status_code=500,
-        content={
-            "error": str(exc),
-            "traceback": traceback.format_exc()
-        }
+        content={"error": "Internal server error"}
     )
 
 # Include all routers

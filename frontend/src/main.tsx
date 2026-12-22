@@ -4,4 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import "./styles/global.css";
 import "leaflet/dist/leaflet.css";
+import "./styles/themes.css";
+import { applyAppearance } from "./services/appearance";
+applyAppearance();
 ReactDOM.createRoot(document.getElementById("root")!).render(<React.StrictMode><BrowserRouter><App /></BrowserRouter></React.StrictMode>);
