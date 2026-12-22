@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, type ComponentType } from "react";
-import { CircleMarker, MapContainer, Polyline, TileLayer, Tooltip } from "react-leaflet";
+import { CircleMarker, MapContainer, Polyline, TileLayer, Tooltip, useMap } from "react-leaflet";
 import type { Threat } from "../../types/threat";
 import { useThreatDetails } from "../../contexts/ThreatDetailsContext";
 
@@ -244,9 +244,28 @@ interface HistoricalPoint {
 interface WorldMapProps {
   threats: Threat[];
   isDemo: boolean;
+  region?: "worldwide" | "asia" | "india";
+  showMapOverlays?: boolean;
 }
 
-export default function WorldMap({ threats, isDemo }: WorldMapProps) {
+const mapViews = {
+  worldwide: { center: [22, 40] as Point, zoom: 2 },
+  asia: { center: [25, 100] as Point, zoom: 3 },
+  india: { center: [22, 80] as Point, zoom: 4 }
+};
+
+function MapViewController({ region }: { region: NonNullable<WorldMapProps["region"]> }) {
+  const map = useMap();
+
+  useEffect(() => {
+    const view = mapViews[region];
+    map.flyTo(view.center, view.zoom, { duration: 0.8 });
+  }, [map, region]);
+
+  return null;
+}
+
+export default function WorldMap({ threats, isDemo, region = "worldwide", showMapOverlays = true }: WorldMapProps) {
   const { openDrawer } = useThreatDetails();
   const [activePaths, setActivePaths] = useState<ActivePath[]>([]);
   const [ripples, setRipples] = useState<{ id: string; center: Point; color: string }[]>([]);
@@ -325,8 +344,8 @@ export default function WorldMap({ threats, isDemo }: WorldMapProps) {
   return (
     <div className="threat-map" style={{ height: "100%", border: "1px solid #142842", boxShadow: "inset 0 0 15px rgba(22, 123, 184, 0.15)" }}>
       <Map
-        center={[22, 40]}
-        zoom={2}
+        center={mapViews[region].center}
+        zoom={mapViews[region].zoom}
         zoomControl={true}
         attributionControl={true}
         scrollWheelZoom={true}
@@ -335,6 +354,7 @@ export default function WorldMap({ threats, isDemo }: WorldMapProps) {
         boxZoom={false}
         style={{ height: "100%", width: "100%", background: "#090f1b" }}
       >
+        <MapViewController region={region} />
         {/* Custom CSS for map tooltips to make them glassmorphic and borderless */}
         <style>{`
           .state-label-tooltip {
@@ -360,12 +380,12 @@ export default function WorldMap({ threats, isDemo }: WorldMapProps) {
           }
         `}</style>
         
-        {/* Original CARTO Dark Matter basemap. The public browser key is restricted by HTTP referrer in CARTO. */}
+        {/* OpenStreetMap tiles are public and do not require a provider API key. */}
         <TileLayer
-          url={`https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}.png?key=${import.meta.env.VITE_CARTO_API_KEY ?? ""}`}
-          subdomains="abcd"
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          className="threat-map-tiles"
           maxZoom={20}
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         />
 
         
@@ -532,65 +552,66 @@ export default function WorldMap({ threats, isDemo }: WorldMapProps) {
         ))}
       </Map>
       
-      <div className="map-status" style={{ border: "1px solid #14324f", background: "#050e18f2" }}>
-        <span /> {isDemo ? "DEMO INDIA TELEMETRY" : "LIVE SOC INGRESS STREAM"} · {threats.length} ACTIVE PATHS
-      </div>
-      
-      {/* Top sources and targets among the loaded events */}
-      <div style={{ ...box, right: 12, top: 12, minWidth: 150 }}>
-        {([["TOP SOURCES", top(threats.map((t) => t.sourceCountry))], ["TOP TARGETS", top(threats.map((t) => t.targetState))]] as const).map(([title, rows]) => (
-          <div key={title} style={{ marginBottom: 6 }}>
-            <strong>{title}</strong>
-            {rows.map(([name, count]) => (
-              <div key={name} style={{ display: "flex", justifyContent: "space-between", gap: 10 }}><span>{name}</span><span>{count}</span></div>
+      {showMapOverlays && (
+        <>
+          <div className="map-status" style={{ border: "1px solid #14324f", background: "#050e18f2" }}>
+            <span /> {isDemo ? "DEMO INDIA TELEMETRY" : "LIVE SOC INGRESS STREAM"} · {threats.length} ACTIVE PATHS
+          </div>
+
+          <div style={{ ...box, right: 12, top: 12, minWidth: 150 }}>
+            {([["TOP SOURCES", top(threats.map((t) => t.sourceCountry))], ["TOP TARGETS", top(threats.map((t) => t.targetState))]] as const).map(([title, rows]) => (
+              <div key={title} style={{ marginBottom: 6 }}>
+                <strong>{title}</strong>
+                {rows.map(([name, count]) => (
+                  <div key={name} style={{ display: "flex", justifyContent: "space-between", gap: 10 }}><span>{name}</span><span>{count}</span></div>
+                ))}
+              </div>
             ))}
           </div>
-        ))}
-      </div>
 
-      {/* Latest events */}
-      <div style={{ ...box, left: 12, bottom: 44, maxWidth: "60%", fontFamily: "monospace" }}>
-        {threats.slice(0, 6).map((t) => (
-          <div key={t.id} onClick={() => openDrawer(t)} style={{ cursor: "pointer", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-            <span style={{ color: colorFor(t.severity) }}>●</span> {new Date(t.timestamp).toLocaleTimeString()} {t.sourceType === "SIMULATOR" ? "[DEMO] " : ""}{t.attackType} · {t.sourceCountry} → {t.targetState}
+          <div style={{ ...box, left: 12, bottom: 44, maxWidth: "60%", fontFamily: "monospace" }}>
+            {threats.slice(0, 6).map((t) => (
+              <div key={t.id} onClick={() => openDrawer(t)} style={{ cursor: "pointer", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                <span style={{ color: colorFor(t.severity) }}>●</span> {new Date(t.timestamp).toLocaleTimeString()} {t.sourceType === "SIMULATOR" ? "[DEMO] " : ""}{t.attackType} · {t.sourceCountry} → {t.targetState}
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
 
-      {/* Map Legend Overlay */}
-      <div style={{ position: "absolute", zIndex: 500, right: 16, bottom: 15, background: "rgba(10, 15, 26, 0.8)", border: "1px solid #1a2d45", padding: "10px 14px", borderRadius: 8, backdropFilter: "blur(8px)", fontSize: 10, color: "#cbd5e1" }}>
-        <div style={{ fontWeight: 700, marginBottom: 8, color: "#f0f6fc", fontSize: 11 }}>THREAT LEGEND</div>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px 16px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#ff6374" }}></span> Critical
+          <div style={{ position: "absolute", zIndex: 500, right: 16, bottom: 15, background: "rgba(10, 15, 26, 0.8)", border: "1px solid #1a2d45", padding: "10px 14px", borderRadius: 8, backdropFilter: "blur(8px)", fontSize: 10, color: "#cbd5e1" }}>
+            <div style={{ fontWeight: 700, marginBottom: 8, color: "#f0f6fc", fontSize: 11 }}>THREAT LEGEND</div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px 16px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#ff6374" }}></span> Critical
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#fb8b32" }}></span> High
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#f5d35f" }}></span> Medium
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#50d7a9" }}></span> Low
+              </div>
+            </div>
+            <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid #1a2d45", display: "flex", flexDirection: "column", gap: 6 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <span style={{ width: 14, height: 2, background: "#ff6374" }}></span> Live Sensor (Confirmed)
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <span style={{ width: 14, height: 2, borderBottom: "2px dashed #9bacc0" }}></span> Intelligence Stream
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <span style={{ width: 14, height: 2, borderBottom: "2px dotted #b684ff" }}></span> Simulated Demo
+              </div>
+            </div>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#fb8b32" }}></span> High
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#f5d35f" }}></span> Medium
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#50d7a9" }}></span> Low
-          </div>
-        </div>
-        <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid #1a2d45", display: "flex", flexDirection: "column", gap: 6 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <span style={{ width: 14, height: 2, background: "#ff6374" }}></span> Live Sensor (Confirmed)
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <span style={{ width: 14, height: 2, borderBottom: "2px dashed #9bacc0" }}></span> Intelligence Stream
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <span style={{ width: 14, height: 2, borderBottom: "2px dotted #b684ff" }}></span> Simulated Demo
-          </div>
-        </div>
-      </div>
-      
-      {!threats.length && (
-        <div className="map-empty" style={{ background: "#03070dcc" }}>
-          Connecting to national cybersecurity feed...
-        </div>
+
+          {!threats.length && (
+            <div className="map-empty" style={{ background: "#03070dcc" }}>
+              Connecting to national cybersecurity feed...
+            </div>
+          )}
+        </>
       )}
     </div>
   );

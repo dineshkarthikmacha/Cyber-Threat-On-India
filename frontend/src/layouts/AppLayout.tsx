@@ -8,14 +8,14 @@ import Sidebar from "../components/layout/Sidebar";
 export default function AppLayout() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(window.innerWidth < 1200);
   const location = useLocation();
-
+  const isMapDashboard = location.pathname === "/dashboard";
 
 
   return (
-    <div className="app-shell" style={{ display: "flex", minHeight: "100vh" }}>
-      <Sidebar collapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed(!sidebarCollapsed)} />
+    <div className={`app-shell${isMapDashboard ? " map-dashboard-shell" : ""}`} style={{ display: "flex", minHeight: "100vh" }}>
+      {!isMapDashboard && <Sidebar collapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed(!sidebarCollapsed)} />}
       <main className={`main-content ${sidebarCollapsed ? "sidebar-collapsed" : ""}`} style={{ flex: 1, minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-        <Navbar onMenuToggle={() => setSidebarCollapsed(!sidebarCollapsed)} />
+        {!isMapDashboard && <Navbar onMenuToggle={() => setSidebarCollapsed(!sidebarCollapsed)} />}
         <AnimatePresence mode="wait">
           <motion.div
             key={location.pathname}
